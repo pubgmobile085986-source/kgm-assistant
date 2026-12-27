@@ -16,16 +16,37 @@ jobs:
       - name: Arrange project structure
         run: |
           cd work
+          echo "=== Unzipped files ==="
+          find . -maxdepth 4 -type f
+
+          # Eğer zip içinde tek bir alt klasör varsa dosyaları work köküne çek
+          SUBDIR=$(find . -mindepth 1 -maxdepth 1 -type d ! -name 'gradle' ! -name 'app' ! -name '.github' | head -n 1)
+          if [ -n "$SUBDIR" ] && [ -z "$(find . -maxdepth 1 -type f)" ]; then
+            mv "$SUBDIR"/* . 2>/dev/null || true
+          fi
+
           mkdir -p gradle/wrapper app/src/main/assets app/src/main/java/com/kgm/asistan .github/workflows
 
-          [ -f gradle-wrapper.properties ] && mv gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
-          [ -f app-build.gradle.kts ] && mv app-build.gradle.kts app/build.gradle.kts
-          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/AndroidManifest.xml
-          [ -f index.html ] && mv index.html app/src/main/assets/index.html
-          [ -f MainActivity.kt ] && mv MainActivity.kt app/src/main/java/com/kgm/asistan/MainActivity.kt
-          [ -f AssistantService.kt ] && mv AssistantService.kt app/src/main/java/com/kgm/asistan/AssistantService.kt
-          [ -f AndroidBridge.kt ] && mv AndroidBridge.kt app/src/main/java/com/kgm/asistan/AndroidBridge.kt
-          [ -f apk.yml ] && mv apk.yml .github/workflows/apk.yml
+          move_if_exists() {
+            local target="$1"
+            local dest="$2"
+            local found
+            found=$(find . -type f -name "$target" | head -n 1)
+            if [ -n "$found" ]; then
+              mv "$found" "$dest"
+            fi
+          }
+
+          move_if_exists "gradle-wrapper.properties" "gradle/wrapper/gradle-wrapper.properties"
+          move_if_exists "settings.gradle.kts" "settings.gradle.kts"
+          move_if_exists "build.gradle.kts" "build.gradle.kts"
+          move_if_exists "app-build.gradle.kts" "app/build.gradle.kts"
+          move_if_exists "AndroidManifest.xml" "app/src/main/AndroidManifest.xml"
+          move_if_exists "index.html" "app/src/main/assets/index.html"
+          move_if_exists "MainActivity.kt" "app/src/main/java/com/kgm/asistan/MainActivity.kt"
+          move_if_exists "AssistantService.kt" "app/src/main/java/com/kgm/asistan/AssistantService.kt"
+          move_if_exists "AndroidBridge.kt" "app/src/main/java/com/kgm/asistan/AndroidBridge.kt"
+          move_if_exists "apk.yml" ".github/workflows/apk.yml"
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
