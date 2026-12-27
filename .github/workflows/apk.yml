@@ -77,18 +77,19 @@ jobs:
           if [ ! -f build.gradle.kts ]; then
             printf '%s\n' \
               'plugins {' \
-              '  id("com.android.application") version "8.7.3" apply false' \
+              '  id("com.android.application") version "8.9.1" apply false' \
               '  id("org.jetbrains.kotlin.android") version "2.0.21" apply false' \
               '}' > build.gradle.kts
           else
-            sed -i 's/version "8\.9\.[0-9]*"/version "8.7.3"/g' build.gradle.kts
+            sed -i 's/version "8\.[0-9]\+\.[0-9]*"/version "8.9.1"/g' build.gradle.kts
           fi
 
-          touch gradle.properties
-          grep -q '^android.useAndroidX=' gradle.properties || echo 'android.useAndroidX=true' >> gradle.properties
-          grep -q '^android.suppressUnsupportedCompileSdk=' gradle.properties || echo 'android.suppressUnsupportedCompileSdk=36' >> gradle.properties
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx2048m' \
+            'android.useAndroidX=true' \
+            'android.suppressUnsupportedCompileSdk=36' > gradle.properties
 
-          gradle assembleDebug --no-daemon --stacktrace
+          gradle assembleDebug --no-daemon --warning-mode summary
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
