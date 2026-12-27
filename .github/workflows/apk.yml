@@ -84,6 +84,10 @@ jobs:
             sed -i 's/version "8\.9\.[0-9]*"/version "8.7.3"/g' build.gradle.kts
           fi
 
+          touch gradle.properties
+          grep -q '^android.useAndroidX=' gradle.properties || echo 'android.useAndroidX=true' >> gradle.properties
+          grep -q '^android.suppressUnsupportedCompileSdk=' gradle.properties || echo 'android.suppressUnsupportedCompileSdk=36' >> gradle.properties
+
           gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
