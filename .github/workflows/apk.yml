@@ -1,0 +1,50 @@
+name: Build APK from Zip
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -o KgmAssistant.zip -d work
+
+      - name: Arrange project structure
+        run: |
+          cd work
+          mkdir -p gradle/wrapper app/src/main/assets app/src/main/java/com/kgm/asistan .github/workflows
+
+          [ -f gradle-wrapper.properties ] && mv gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
+          [ -f app-build.gradle.kts ] && mv app-build.gradle.kts app/build.gradle.kts
+          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/AndroidManifest.xml
+          [ -f index.html ] && mv index.html app/src/main/assets/index.html
+          [ -f MainActivity.kt ] && mv MainActivity.kt app/src/main/java/com/kgm/asistan/MainActivity.kt
+          [ -f AssistantService.kt ] && mv AssistantService.kt app/src/main/java/com/kgm/asistan/AssistantService.kt
+          [ -f AndroidBridge.kt ] && mv AndroidBridge.kt app/src/main/java/com/kgm/asistan/AndroidBridge.kt
+          [ -f apk.yml ] && mv apk.yml .github/workflows/apk.yml
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build Debug APK
+        run: |
+          cd work
+          gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kgm-assistant-apk
+          path: work/app/build/outputs/apk/debug/*.apk
