@@ -16,37 +16,31 @@ jobs:
       - name: Arrange project structure
         run: |
           cd work
-          echo "=== Unzipped files ==="
-          find . -maxdepth 4 -type f
-
-          # Eğer zip içinde tek bir alt klasör varsa dosyaları work köküne çek
-          SUBDIR=$(find . -mindepth 1 -maxdepth 1 -type d ! -name 'gradle' ! -name 'app' ! -name '.github' | head -n 1)
-          if [ -n "$SUBDIR" ] && [ -z "$(find . -maxdepth 1 -type f)" ]; then
-            mv "$SUBDIR"/* . 2>/dev/null || true
+          if [ -d "KgmAssistant" ]; then
+            cp -rn KgmAssistant/* . 2>/dev/null || true
+            rm -rf KgmAssistant
           fi
 
           mkdir -p gradle/wrapper app/src/main/assets app/src/main/java/com/kgm/asistan .github/workflows
 
-          move_if_exists() {
-            local target="$1"
+          move_if_different() {
+            local src="$1"
             local dest="$2"
-            local found
-            found=$(find . -type f -name "$target" | head -n 1)
-            if [ -n "$found" ]; then
-              mv "$found" "$dest"
+            if [ -f "$src" ] && [ "$(realpath "$src")" != "$(realpath -m "$dest")" ]; then
+              mv -f "$src" "$dest"
             fi
           }
 
-          move_if_exists "gradle-wrapper.properties" "gradle/wrapper/gradle-wrapper.properties"
-          move_if_exists "settings.gradle.kts" "settings.gradle.kts"
-          move_if_exists "build.gradle.kts" "build.gradle.kts"
-          move_if_exists "app-build.gradle.kts" "app/build.gradle.kts"
-          move_if_exists "AndroidManifest.xml" "app/src/main/AndroidManifest.xml"
-          move_if_exists "index.html" "app/src/main/assets/index.html"
-          move_if_exists "MainActivity.kt" "app/src/main/java/com/kgm/asistan/MainActivity.kt"
-          move_if_exists "AssistantService.kt" "app/src/main/java/com/kgm/asistan/AssistantService.kt"
-          move_if_exists "AndroidBridge.kt" "app/src/main/java/com/kgm/asistan/AndroidBridge.kt"
-          move_if_exists "apk.yml" ".github/workflows/apk.yml"
+          move_if_different "gradle-wrapper.properties" "gradle/wrapper/gradle-wrapper.properties"
+          move_if_different "settings.gradle.kts" "settings.gradle.kts"
+          move_if_different "build.gradle.kts" "build.gradle.kts"
+          move_if_different "app-build.gradle.kts" "app/build.gradle.kts"
+          move_if_different "AndroidManifest.xml" "app/src/main/AndroidManifest.xml"
+          move_if_different "index.html" "app/src/main/assets/index.html"
+          move_if_different "MainActivity.kt" "app/src/main/java/com/kgm/asistan/MainActivity.kt"
+          move_if_different "AssistantService.kt" "app/src/main/java/com/kgm/asistan/AssistantService.kt"
+          move_if_different "AndroidBridge.kt" "app/src/main/java/com/kgm/asistan/AndroidBridge.kt"
+          move_if_different "apk.yml" ".github/workflows/apk.yml"
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
